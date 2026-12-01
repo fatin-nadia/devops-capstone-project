@@ -1,3 +1,4 @@
+
 """
 Account API Service Test Suite
 
@@ -41,7 +42,7 @@ class TestAccountService(TestCase):
 
     def setUp(self):
         """Runs before each test"""
-        db.session.query(Account).delete()  # clean up the last tests
+        db.session.query(Account).delete()
         db.session.commit()
 
         self.client = app.test_client()
@@ -123,7 +124,6 @@ class TestAccountService(TestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
 
-
     def test_list_all_accounts(self):
         """It should List all Accounts"""
         accounts = self._create_accounts(3)
@@ -172,7 +172,6 @@ class TestAccountService(TestCase):
         """It should return 404 when an Account cannot be found"""
         response = self.client.get(f"{BASE_URL}/0")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
 
     def test_update_account(self):
         """It should Update an Account"""
@@ -226,7 +225,6 @@ class TestAccountService(TestCase):
             status.HTTP_404_NOT_FOUND
         )
 
-    
     def test_delete_account(self):
         """It should Delete an Account"""
         account = self._create_accounts(1)[0]
