@@ -91,40 +91,46 @@ def read_account(account_id):
     return jsonify(account.serialize()), status.HTTP_200_OK
 
 
+
 ######################################################################
 # UPDATE AN EXISTING ACCOUNT
 ######################################################################
 
+@app.route("/accounts/<int:account_id>", methods=["PUT"])
+def update_account(account_id):
+    """Update an existing Account"""
+    app.logger.info("Request to update Account with id: %s", account_id)
 
-    def test_list_all_accounts(self):
-        """It should List all Accounts"""
-        accounts = self._create_accounts(3)
+    check_content_type("application/json")
 
-        response = self.client.get(BASE_URL)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+    account = Account.find(account_id)
 
-        data = response.get_json()
-        self.assertEqual(len(data), 3)
+    if not account:
+        abort(
+            status.HTTP_404_NOT_FOUND,
+            f"Account with id '{account_id}' was not found",
+        )
 
-        for account in accounts:
-            self.assertIn(
-                account.id,
-                [item["id"] for item in data]
-            )
+    account.deserialize(request.get_json())
+    account.update()
 
-    def test_list_no_accounts(self):
-        """It should return an empty list when no accounts exist"""
-        response = self.client.get(BASE_URL)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.get_json(), [])
-
-
+    return jsonify(account.serialize()), status.HTTP_200_OK
 
 ######################################################################
 # DELETE AN ACCOUNT
 ######################################################################
 
-# ... place you code here to DELETE an account ...
+@app.route("/accounts/<int:account_id>", methods=["DELETE"])
+def delete_account(account_id):
+    """Delete an Account"""
+    app.logger.info("Request to delete Account with id: %s", account_id)
+
+    account = Account.find(account_id)
+
+    if account:
+        account.delete()
+
+    return "", status.HTTP_204_NO_CONTENT
 
 
 ######################################################################

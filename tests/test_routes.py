@@ -173,3 +173,83 @@ class TestAccountService(TestCase):
         response = self.client.get(f"{BASE_URL}/0")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+
+    def test_update_account(self):
+        """It should Update an Account"""
+        account = AccountFactory()
+        response = self.client.post(
+            BASE_URL,
+            json=account.serialize()
+        )
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED
+        )
+
+        new_account = response.get_json()
+        account_id = new_account["id"]
+
+        update_data = {
+            "name": "Updated Customer",
+            "email": "updated@example.com",
+            "address": "123 New Street",
+            "phone_number": "555-1234"
+        }
+
+        response = self.client.put(
+            f"{BASE_URL}/{account_id}",
+            json=update_data
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+
+        data = response.get_json()
+        self.assertEqual(data["name"], update_data["name"])
+        self.assertEqual(data["email"], update_data["email"])
+        self.assertEqual(data["address"], update_data["address"])
+        self.assertEqual(
+            data["phone_number"],
+            update_data["phone_number"]
+        )
+
+    def test_update_account_not_found(self):
+        """It should return 404 when updating a missing Account"""
+        response = self.client.put(
+            f"{BASE_URL}/0",
+            json={"name": "Updated Customer"}
+        )
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+
+    
+    def test_delete_account(self):
+        """It should Delete an Account"""
+        account = self._create_accounts(1)[0]
+
+        response = self.client.delete(f"{BASE_URL}/{account.id}")
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT
+        )
+
+        # Verify the account was deleted
+        response = self.client.get(f"{BASE_URL}/{account.id}")
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+
+    def test_delete_account_not_found(self):
+        """It should return 204 when deleting a missing Account"""
+        response = self.client.delete(f"{BASE_URL}/0")
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT
+        )
